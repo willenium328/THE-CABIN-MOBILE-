@@ -73,6 +73,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;image-renderi
 #lids::before,#lids::after{content:"";position:absolute;left:0;right:0;background:#000;height:calc(var(--lid)*100%);box-shadow:0 0 22px 10px #000}
 #lids::before{top:0}#lids::after{bottom:0}
 .modes{display:flex;gap:14px;justify-content:center;align-items:flex-start;margin-top:4px}.modes p{font-size:.78rem;margin:6px 0 0;max-width:170px}
+#act2{position:fixed;z-index:5;right:calc(env(safe-area-inset-right,0px) + 34px);bottom:calc(env(safe-area-inset-bottom,0px) + 112px);width:124px;height:64px;border-radius:0;display:none;touch-action:none;background:#12130f;border:3px solid var(--gold);box-shadow:inset 0 0 0 2px #000,3px 3px 0 #000}#act2:active{background:#2a2414}
+#act2 span{position:absolute;inset:0;display:grid;place-items:center;padding:4px;text-align:center;font-size:1.25rem;line-height:1;color:var(--gold);text-shadow:1px 1px 0 #000;letter-spacing:.06em;pointer-events:none}
 </style>
 </head>
 <body>
@@ -91,7 +93,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;image-renderi
 <div id="item"></div><div id="cap"></div>
 <div class="q" id="q"><i class="cv" id="cv"></i><b class="kc" id="kc"></b></div>
 <div id="stick"><i id="knob"></i></div>
-<div id="act"><span id="actl"></span></div>
+<div id="act"><span id="actl"></span></div><div id="act2"><span id="act2l"></span></div>
 <div id="fade"></div><div id="lids"></div>
 <div class="ov" id="ov"><div class="card" id="card"><small>PART ONE</small><h1>SNOWED IN</h1><p>We did something we can’t take back. The sirens faded hours ago, and nobody followed. Out here there’s only snow, an old cabin, and Roger, who hasn’t left our side.</p><p style="font-size:.8rem">Left stick: walk. Drag the right side: look. Aim the square dot at something, then press the button. When a key prompt floats in the air, press it (or tap it) as the ring closes.</p><div class="modes"><div><button class="go" id="goS">STORY MODE</button><p>A short story with an ending.</p></div><div><button class="go" id="goV">SURVIVAL MODE</button><p>No story. Endless. Last as long as you can.</p></div></div></div></div>
 <div id="rot">Turn your phone sideways<small>If it doesn’t rotate, switch off Portrait Orientation Lock in Control Center.</small></div>
@@ -240,7 +242,7 @@ var keyM=null;
 bx(3,.3,3,M(tStone),6,.15,-38);
 wall(6,1.2,-39.5,3.2,2.4,.3);wall(4.35,1.2,-38,.3,2.4,3.2);wall(7.65,1.2,-38,.3,2.4,3.2);wall(4.8,1.2,-36.5,1.2,2.4,.3);wall(7.2,1.2,-36.5,1.2,2.4,.3);
 bx(3.9,.3,3.9,M(tRoof),6,2.55,-38);bx(1.2,.5,.3,MR(tLog,1,1),6,2.15,-36.5);
-var doorM=bx(1.2,1.7,.1,M(tPlank),6,.85,-36.5),doorCol=COL.length;solid(5.4,-36.65,6.6,-36.35);var doorOcc=OCC.length;OCC.push([5.4,-36.6,6.6,-36.4,0,1.7,1]);
+var doorM=new T.Group(),sdoorOpen=false,sdoorAng=0,doorCol=COL.length;doorM.position.set(5.4,0,-36.5);S.add(doorM);bx(1.2,1.7,.1,M(tPlank),.6,.85,0,doorM);bx(.06,.12,.12,M(tMetal),1.05,.9,.08,doorM);solid(5.4,-36.65,6.6,-36.35);var doorOcc=OCC.length;OCC.push([5.4,-36.6,6.6,-36.4,0,1.7,1]);
 var crate=bx(.9,.6,.9,M(tCrate),6,.3,-38.1);
 
 /* Roger */
@@ -256,6 +258,11 @@ var handW=new T.Group();bx(.14,.05,.15,M(tSkin),0,0,0,handW);
 for(i=0;i<4;i++)bx(.03,.035,.09,M(tSkin),-.048+i*.032,-.005,-.11,handW);
 bx(.05,.04,.1,M(tSkin),.1,0,-.01,handW);bx(.12,.12,.75,M(0x3a3f33),0,.02,.45,handW);bx(.125,.125,.06,M(0x8a8a82),0,.02,.1,handW);
 handW.visible=false;S.add(handW);
+function mkHand(){var h=new T.Group();bx(.14,.05,.15,M(tSkin),0,0,0,h);for(var q5=0;q5<4;q5++)bx(.03,.035,.09,M(tSkin),-.048+q5*.032,-.005,-.11,h);bx(.05,.04,.1,M(tSkin),.1,0,-.01,h);bx(.12,.12,.75,M(0x3a3f33),0,.02,.45,h);return h}
+var handX=mkHand();handX.visible=false;S.add(handX);
+var holdArms=new T.Group();
+[-1,1].forEach(function(sd){var sl2=bx(.11,.11,.5,M(0x3a3f33),sd*.28,-.42,-.42,holdArms);sl2.rotation.y=-sd*.5;bx(.13,.06,.15,M(tSkin),sd*.12,-.44,-.64,holdArms)});
+holdArms.visible=false;C.add(holdArms);
 var hc=document.createElement("canvas");hc.width=hc.height=32;var hg=hc.getContext("2d");hg.font="28px sans-serif";hg.fillStyle="#d86a80";hg.fillText("♥",4,26);
 var heartTex=new T.CanvasTexture(hc),hearts=[],parts=[],logs=[];
 
@@ -275,7 +282,7 @@ function drone(){if(!AC)return;var os=AC.createOscillator(),g=AC.createGain();os
 
 /* state */
 var pos=V3(0,0,15),yaw=0,pitch=0,mv={x:0,y:0},keys={},step=0,playing=false,ended=false,locked=false,fading=false,day=false;
-var gy=0,mode=0,survT=0,dayN=1,crateT=0,stretch=0,slp=null,camY=1.6,camR=0,happy=50,health=100,hunger=80,warmth=70,outW=0,wW=0,carry=0,cans=4,bond=0,fuel=0,hasKey=false,catFollow=false,seen=0,petAmt=0,eatT=0,flinch=0,swing=0,kick=0,handPh=0,handLift=0,bobT=0,stepT=0,warn1=0,warn2=0,warnF=0,itemT=0;
+var holding=false,ca=null,da=null,gy=0,mode=0,survT=0,dayN=1,crateT=0,stretch=0,slp=null,camY=1.6,camR=0,happy=50,health=100,hunger=80,warmth=70,outW=0,wW=0,carry=0,cans=4,bond=0,fuel=0,hasKey=false,catFollow=false,seen=0,petAmt=0,eatT=0,flinch=0,swing=0,kick=0,handPh=0,handLift=0,bobT=0,stepT=0,warn1=0,warn2=0,warnF=0,itemT=0;
 var last=performance.now(),cq=[],ct=0,curT=null,Q=null,lx=0,ly=0,LET=["W","A","S","D","E","F"],pv=V3(0,0,0),q=$("q");
 var OBJ={1:"Climb the steps and get inside",2:"Find Roger in his bed",3:"Chop down a tree",4:"Carry a log to the fire",5:"Eat something",6:"Check the radio on the table",7:"Get some sleep",8:"Feed Roger breakfast",9:"Read the note by the door",10:"Follow the trail markers to the cairn",11:"Reach the shed past the lake",12:"Open the crate",13:"Go back to the cabin"};
 function setStep(n){if(mode===1)return;step=n;$("objt").textContent=OBJ[n]||""}
@@ -337,7 +344,9 @@ function useT(g){
   var id=g.id;
   if(id==="cat"){startQ("pet",step===2?5:4,function(){if(step===2){say("He’s shaking less. So am I.",3000);say("The fire’s dead and it’s freezing. We need wood. Chop down a tree.",3600);setStep(3)}else say("Roger purrs against my hand.",2400)})}
   else if(id==="chop"){ctree=g.t;startQ("chop",4,function(){fellTree(ctree);if(step===3){say("Timber! Pick the logs up off the ground.",3400);setStep(4)}else say("Another tree down.",2000)})}
-  else if(id==="door"){doorOpen=!doorOpen;COL[cdoorCol]=doorOpen?[-.72,1.7,-.58,3.0]:[-.65,2.9,.65,3.1];OCC[cdoorOcc][6]=doorOpen?0:1;tone(doorOpen?140:90,doorOpen?100:60,.35,.1,"sawtooth")}
+  else if(id==="door"){da={t:0,d:1.3,open:!doorOpen,done:false};locked=true}
+  else if(id==="pickup"){ca={type:"pick",t:0,d:1.4,want:.9,from:cat.position.clone(),look:function(){return V3(ca.from.x,ca.from.y+.28,ca.from.z+.1)}};locked=true;tone(350,520,.18,.05,"triangle")}
+  else if(id==="catbed"){ca={type:"put",t:0,d:1.3,want:1.1,to:V3(3.1,.12+H,-2.35),look:function(){return V3(3.1,.3+H,-2.25)}};locked=true;tone(520,350,.18,.05,"triangle")}
   else if(id==="log"){g.lg.picked=true;S.remove(g.lg.m);carry++;inv();$("item").textContent="LOGS: "+carry;$("item").style.opacity=1;itemT=1.8;tone(220,260,.1,.06,"triangle");if(step===4)say("Now carry it to the fireplace.",2600)}
   else if(id==="fireplace"){var was=fuel>0;addLog();if(step===4){say("The flames catch. Warmth, finally.",3000);say("My stomach hurts. Check the shelf for food.",3000);setStep(5)}else say(was?"The fire roars back up.":"I relight the fire. It catches.",2200)}
   else if(id==="pantry"){hunger=Math.min(100,hunger+30);cans--;inv();noise(.25,1500,.08);
@@ -349,7 +358,7 @@ function useT(g){
   else if(id==="bowl"){cans--;happy=Math.min(100,happy+15);inv();eatT=2.4;tone(500,300,.15,.05,"triangle");say("Roger inhales it.",2200);after(2600,function(){hearts3(4);if(mode===0){say("There’s a paper pinned by the door. Wasn’t there last night.",3600);setStep(9)}})}
   else if(id==="note"){say("“To whoever needs this place: I won’t ask why.”",3600);say("“Spare supplies are in the shed past the frozen lake. The key’s under the cairn on the old trail.”",4600);say("“Keep the fire fed. — The last tenant”",3200);setStep(10)}
   else if(id==="dig"){startQ("dig",3,function(){hasKey=true;inv();got("Rusty Key");say("Cold iron, wrapped in oilcloth. Now the shed.",3200);setStep(11)})}
-  else if(id==="unlock"){if(!hasKey){say("Locked. I need the key.",2200);return}doorM.visible=false;COL[doorCol]=[999,999,999,999];OCC[doorOcc][6]=0;tone(200,120,.3,.1,"square");say("The lock gives. The door groans open.",3000);setStep(12)}
+  else if(id==="unlock"){if(!hasKey){say("Locked. I need the key.",2200);return}sdoorOpen=true;COL[doorCol]=[999,999,999,999];OCC[doorOcc][6]=0;tone(200,120,.3,.1,"square");say("The lock gives. The door groans open.",3000);setStep(12)}
   else if(id==="crate"){startQ("pry",4,function(){var gn=mode===1?3:5;cans+=gn;hunger=Math.min(100,hunger+10);inv();crate.scale.y=.3;got("Canned food x"+gn);if(mode===0){say("Enough food for days. Time to get back.",3200);setStep(13)}else{crateT=240;say("That should keep me going a while.",2600)}})}
   else if(id==="berry"){g.b.used=true;g.b.t=100;g.b.br.forEach(function(m){m.visible=false});hunger=Math.min(100,hunger+15);noise(.2,1800,.06);say("Sweet berries. Cold, but sweet.",1900)}
 }
@@ -359,7 +368,9 @@ function finale(){
   say("Roger settles on the rug and watches the flames. Waiting for nothing.",4000);say("For the first time since we ran, I think we might be okay.",4000);
   after(17000,function(){endCard(["END OF PART ONE","SNOWED IN"],"Nobody came. You bonded with Roger "+bond+" times.<br><br>To be continued.<br>Try Survival Mode for an endless run.","PLAY AGAIN")});
 }
+var HOLD_OK={door:1,catbed:1,note:1,radio:1,pantry:1,fireplace:1};
 var fwd=V3(0,0,0),tmpV=V3(0,0,0),tv=V3(0,0,0),catA=V3(0,0,0),FIREA=V3(0,.7+H,-2.4),SHA=V3(-1.8,1.3+H,-2.8);
+function lockCam(lt,want,dt){var dx=lt.x-pos.x,dz=lt.z-pos.z,dh=Math.hypot(dx,dz);yaw=lerpA(yaw,Math.atan2(-dx,-dz),Math.min(1,dt*5));pitch+=(Math.atan2(lt.y-(gy+camY),dh)-pitch)*Math.min(1,dt*5);if(dh>want){var m2=Math.min(dh-want,dt*2.4);pos.x+=dx/dh*m2;pos.z+=dz/dh*m2}}
 function ez(u){u=clamp(u,0,1);return u*u*(3-2*u)}
 function los(a){
   var o0=C.position,o=[o0.x,o0.y,o0.z],dd=[a.x-o0.x,a.y-o0.y,a.z-o0.z],L=Math.hypot(dd[0],dd[1],dd[2]);if(L<.3)return true;
@@ -387,12 +398,14 @@ var TG=[
  {id:"unlock",p:SHD,a:V3(6,.9,-36.5),ar:.9,r:3,l:"Unlock shed",w:function(){return step===11}},
  {id:"crate",p:CRT,a:V3(6,.3,-38.1),ar:.8,r:3.6,l:"Pry open crate",w:function(){return step===12||(mode===1&&crateT<=0)}},
  {id:"pantry",p:SH,a:V3(-1.8,1.3+H,-2.8),ar:.9,r:2.8,l:"Eat canned beans",w:function(){return (mode===1||(step>=5&&step<14))&&cans>0&&hunger<92&&step!==8}},
- {id:"cat",p:cat.position,a:catA,ar:.5,r:2.4,l:"Pet Roger",w:function(){return mode===1||(step>=2&&step<14)}}
+ {id:"cat",p:cat.position,a:catA,ar:.5,r:2.4,l:"Pet Roger",alt:{id:"pickup",l:"Pick up Roger"},w:function(){return !holding&&(mode===1||(step>=2&&step<14))}},
+ {id:"catbed",p:V3(3.1,0,-2.25),a:V3(3.1,.2+H,-2.25),ar:.8,r:3.4,l:"Put Roger in bed",w:function(){return holding}}
 ];
 
 /* controls */
 var act=$("act");
 act.addEventListener("pointerdown",function(e){e.preventDefault();if(curT&&!locked)useT(curT)});
+$("act2").addEventListener("pointerdown",function(e){e.preventDefault();if(curT&&curT.alt&&!locked)useT(curT.alt)});
 var stick=$("stick"),knob=$("knob"),sid=null,sc={x:0,y:0};
 function sm(e){var dx=e.clientX-sc.x,dy=e.clientY-sc.y,l=Math.hypot(dx,dy),m=Math.min(l,40);if(l>0){dx*=m/l;dy*=m/l}else dx=dy=0;mv.x=dx/40;mv.y=dy/40;knob.style.transform="translate("+dx+"px,"+dy+"px)"}
 stick.addEventListener("pointerdown",function(e){e.preventDefault();sid=e.pointerId;stick.setPointerCapture(sid);var r=stick.getBoundingClientRect();sc.x=r.left+r.width/2;sc.y=r.top+r.height/2;sm(e)});
@@ -407,6 +420,7 @@ addEventListener("keydown",function(e){
   var kk=e.key.toLowerCase();keys[kk]=1;
   if(Q&&Q.state==="p"&&LET.indexOf(e.key.toUpperCase())>=0){e.preventDefault();qres(e.key.toUpperCase()===Q.letter);return}
   if((kk==="e"||kk===" ")&&!e.repeat&&curT&&!locked)useT(curT);
+  if(kk==="q"&&!e.repeat&&curT&&curT.alt&&!locked)useT(curT.alt);
 });
 addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=0});
 function startGame(m){
@@ -414,7 +428,7 @@ function startGame(m){
   try{AC=new(window.AudioContext||window.webkitAudioContext)();noise(2,380,.05,true);drone()}catch(e){}
   $("ov").style.display="none";playing=true;inv();bars();
   if(m===0){setStep(1);say("Left stick to walk. Drag the right side of the screen to look.",3800);say("Snow’s covering our tracks. Good.",2800);say("There. The cabin, up on the rise.",2600);say("Climb the steps and get the door open.",3000)}
-  else{doorM.visible=false;COL[doorCol]=[999,999,999,999];OCC[doorOcc][6]=0;gy=H;pos.set(0,0,1.4);yaw=0;pitch=0;outW=1;setDay();survObj();
+  else{sdoorOpen=true;sdoorAng=1.5;COL[doorCol]=[999,999,999,999];OCC[doorOcc][6]=0;gy=H;pos.set(0,0,1.4);yaw=0;pitch=0;outW=1;setDay();survObj();
     say("Survive as long as you can. Keep the fire lit, keep eating, stay warm.",4200);say("Chop trees for logs. Berries grow back. Roger’s asleep in his bed.",4200)}
 }
 $("goS").onclick=function(){startGame(0)};$("goV").onclick=function(){startGame(1)};
@@ -448,7 +462,7 @@ function loop(now){
     for(i=0;i<bushes.length;i++){var bq=bushes[i];if(bq.used&&bq.t>0){bq.t-=dt;if(bq.t<=0){bq.used=false;bq.br.forEach(function(m){m.visible=true})}}}
   }
   if(playing&&!ended&&(step>=1||mode===1)){
-    hunger=Math.max(0,hunger-dt*.2);happy=Math.max(0,happy-dt*.12);
+    hunger=Math.max(0,hunger-dt*.2);happy=holding?Math.min(100,happy+dt*1.2):Math.max(0,happy-dt*.12);
     if(step>=4||mode===1)fuel=Math.max(0,fuel-dt);
     if(burning&&inside)warmth=Math.min(100,warmth+dt*(doorOpen?.8:1.3));
     else if(inside)warmth=Math.max(0,warmth-dt*.12);
@@ -490,9 +504,23 @@ function loop(now){
       }
     }
   }
+  if(ca){
+    ca.t+=dt;lockCam(ca.look(),ca.want,dt);
+    if(ca.type==="pick"){handX.visible=ca.t<.95;if(handX.visible){var sw=C.localToWorld(V3(.3,-.4,-.3)),tw2=V3(cat.position.x,cat.position.y+.06,cat.position.z);handX.position.lerpVectors(sw,tw2,ez(ca.t/.5));handX.lookAt(V3(C.position.x+Math.cos(yaw)*.3,C.position.y-.6,C.position.z-Math.sin(yaw)*.3))}}
+    if(ca.t>=ca.d){if(ca.type==="pick")holding=true;else{holding=false;cat.position.copy(ca.to);cat.rotation.y=0;happy=Math.min(100,happy+5);hearts3(3)}ca=null;locked=false;handX.visible=false}
+  }
+  if(da){
+    da.t+=dt;var hg=V3(1.15,1.0,.08);cdoor.localToWorld(hg);lockCam(hg,1.0,dt);
+    if(da.t>=.35&&!da.done){da.done=true;doorOpen=da.open;COL[cdoorCol]=doorOpen?[-.72,1.7,-.58,3.0]:[-.65,2.9,.65,3.1];OCC[cdoorOcc][6]=doorOpen?0:1;tone(900,650,.06,.07,"square");tone(doorOpen?140:90,doorOpen?100:60,.45,.1,"sawtooth");if(!doorOpen)after(750,function(){tone(70,45,.25,.25,"sine")})}
+    var amt=da.t<.35?ez(da.t/.35):da.t<.85?1:1-ez((da.t-.85)/.4);
+    handX.visible=true;handX.position.lerpVectors(C.localToWorld(V3(.3,-.4,-.35)),hg,amt);handX.lookAt(V3(C.position.x+Math.cos(yaw)*.3,C.position.y-.6,C.position.z-Math.sin(yaw)*.3));
+    if(da.t>=da.d){da=null;locked=false;handX.visible=false}
+  }
+  holdArms.visible=holding||!!(ca&&((ca.type==="pick"&&ca.t>.45)||(ca.type==="put"&&ca.t<.85)));
+  sdoorAng+=((sdoorOpen?1.5:0)-sdoorAng)*Math.min(1,dt*3);doorM.rotation.y=-sdoorAng;
   doorAng+=((doorOpen?1.45:0)-doorAng)*Math.min(1,dt*5);cdoor.rotation.y=doorAng;TG[0].l=doorOpen?"Close door":"Open door";
   var gt=groundH(pos.x,pos.z);gy+=(gt-gy)*Math.min(1,dt*10);
-  if(!slp)camY+=((Q&&Q.kind==="pet"?.8:1.6)-camY)*Math.min(1,dt*4);
+  if(!slp)camY+=(((Q&&Q.kind==="pet")||(ca&&((ca.type==="pick"&&ca.t<.55)||(ca.type==="put"&&ca.t>.2&&ca.t<.9)))?.8:1.6)-camY)*Math.min(1,dt*4);
   if(slp){
     slp.t+=dt;var ts=slp.t,lidv=0;
     if(!slp.woke){
@@ -517,6 +545,13 @@ function loop(now){
   kick=Math.max(0,kick-dt*6);swing=Math.max(0,swing-dt*4.5);
   var shv=warmth<25?(25-warmth)/25*.012:0;C.position.set(pos.x,gy+camY+Math.sin(bobT)*.03*mag,pos.z);C.rotation.set(pitch-kick*.07+Math.sin(now/37)*shv,yaw+Math.cos(now/41)*shv,camR);
   toolG.rotation.x=.35-1.35*swing;
+  if(holding||ca){
+    C.updateMatrixWorld();
+    var hp3=V3(Math.sin(t*.8)*.015,-.42+Math.sin(bobT)*.02,-.64);C.localToWorld(hp3);var rotH=yaw+Math.PI/2;
+    if(ca&&ca.type==="pick"){var u2=ez((ca.t-.5)/.8);cat.position.lerpVectors(ca.from,hp3,u2);cat.rotation.y=lerpA(0,rotH,u2)}
+    else if(ca&&ca.type==="put"){var u3=ez((ca.t-.15)/.75);cat.position.lerpVectors(hp3,ca.to,u3);cat.rotation.y=lerpA(rotH,0,u3)}
+    else{cat.position.copy(hp3);cat.rotation.y=rotH}
+  }
   /* story triggers */
   if(step===1&&inside){setStep(2);say("The others are asleep in the back room.",3000);say("Where’s Roger?",2200)}
   if(step===2&&!seen&&hd(cat.position)<3){seen=1;say("There you are, Roger. Come here, buddy.",3000)}
@@ -526,14 +561,15 @@ function loop(now){
   C.getWorldDirection(fwd);catA.set(cat.position.x,cat.position.y+.22,cat.position.z);
   if(live){
     var nLoose=0;for(i=0;i<logs.length;i++)if(!logs[i].picked)nLoose++;
-    if(carry<3)for(i=0;i<logs.length;i++){var lg=logs[i];if(!lg.picked&&hd(lg.p)<2.4){c0=aimS(lg.p,.55);if(c0<best){best=c0;tg={id:"log",l:"Pick up log",lg:lg}}}}
-    for(i=0;i<TG.length;i++){var g0=TG[i];if(g0.w()&&hd(g0.p)<g0.r){c0=aimS(g0.a,g0.ar);if(c0<best){best=c0;tg=g0}}}
-    if((mode===1||(step>=3&&step<14))&&nLoose<6)for(i=0;i<TRE.length;i++){var tr2=TRE[i];if(!tr2.alive||Math.abs(tr2.x-pos.x)>3.8||Math.abs(tr2.z-pos.z)>3.8)continue;if(Math.hypot(tr2.x-pos.x,tr2.z-pos.z)>tr2.w*.5+2.4)continue;tv.set(tr2.x,1.2,tr2.z);c0=aimS(tv,1);if(c0<best){best=c0;tg={id:"chop",l:"Chop down tree",t:tr2}}}
-    for(i=0;i<bushes.length;i++){var bu=bushes[i];if(!bu.used&&hd(bu.p)<2.5){tv.set(bu.p.x,.35,bu.p.z);c0=aimS(tv,.8);if(c0<best){best=c0;tg={id:"berry",l:"Eat berries",b:bu}}}}
+    if(carry<3&&!holding)for(i=0;i<logs.length;i++){var lg=logs[i];if(!lg.picked&&hd(lg.p)<2.4){c0=aimS(lg.p,.55);if(c0<best){best=c0;tg={id:"log",l:"Pick up log",lg:lg}}}}
+    for(i=0;i<TG.length;i++){var g0=TG[i];if(g0.w()&&hd(g0.p)<g0.r&&(!holding||HOLD_OK[g0.id])){c0=aimS(g0.a,g0.ar);if(c0<best){best=c0;tg=g0}}}
+    if(!holding&&(mode===1||(step>=3&&step<14))&&nLoose<6)for(i=0;i<TRE.length;i++){var tr2=TRE[i];if(!tr2.alive||Math.abs(tr2.x-pos.x)>3.8||Math.abs(tr2.z-pos.z)>3.8)continue;if(Math.hypot(tr2.x-pos.x,tr2.z-pos.z)>tr2.w*.5+2.4)continue;tv.set(tr2.x,1.2,tr2.z);c0=aimS(tv,1);if(c0<best){best=c0;tg={id:"chop",l:"Chop down tree",t:tr2}}}
+    for(i=0;i<bushes.length;i++){var bu=bushes[i];if(!holding&&!bu.used&&hd(bu.p)<2.5){tv.set(bu.p.x,.35,bu.p.z);c0=aimS(tv,.8);if(c0<best){best=c0;tg={id:"berry",l:"Eat berries",b:bu}}}}
   }
   curT=tg;act.style.display=tg?"block":"none";if(tg)$("actl").textContent=tg.l;
+  $("act2").style.display=(tg&&tg.alt)?"block":"none";if(tg&&tg.alt)$("act2l").textContent=tg.alt.l;
   $("ret").style.display=live?"block":"none";$("ret").className=tg?"on":"";
-  var inQ=!!(Q&&Q.kind==="pet"),sF=live&&hd(FPL)<6?aimS(FIREA,1):9,sB=live&&hd(SH)<6?aimS(SHA,.9):9,sR=(live||inQ)&&hd(cat.position)<6?aimS(catA,.5):9,mn=Math.min(sF,sB,sR),af=mn<9&&mn===sF,ab=mn<9&&mn===sB&&!af,ar2=mn<9&&mn===sR&&!af&&!ab;
+  var inQ=!!(Q&&Q.kind==="pet"),sF=live&&hd(FPL)<6?aimS(FIREA,1):9,sB=live&&hd(SH)<6?aimS(SHA,.9):9,sR=holding&&live?.6:((live||inQ)&&hd(cat.position)<6?aimS(catA,.5):9),mn=Math.min(sF,sB,sR),af=mn<9&&mn===sF,ab=mn<9&&mn===sB&&!af,ar2=mn<9&&mn===sR&&!af&&!ab;
   $("fuel").style.display=af?"block":"none";$("beans").style.display=ab?"block":"none";$("rog").style.display=ar2?"block":"none";
   if(af){var pc=clamp(fuel/420,0,1);$("fuelb").style.width=(pc*100)+"%";$("fuelt").textContent=fuel>0?"FIRE "+Math.round(pc*100)+"%":"FIRE OUT"}
   if(ab){$("beanb").style.width=(clamp(cans/9,0,1)*100)+"%";$("beant").textContent=cans>0?"BEANS":"NO BEANS"}
@@ -544,17 +580,17 @@ function loop(now){
     var hv=V3(Math.sin(handPh*.5)*.04,.37+handLift*.3-Math.abs(Math.cos(handPh))*.012,Math.sin(handPh)*.2+.02);cat.localToWorld(hv);handW.position.copy(hv);
     handW.lookAt(V3(C.position.x+Math.cos(yaw)*.3,C.position.y-.6,C.position.z-Math.sin(yaw)*.3));
   }
-  purr(!!(Q&&Q.kind==="pet"));
-  var petting=!!(Q&&Q.kind==="pet");petAmt+=((petting?1:0)-petAmt)*Math.min(1,dt*5);
+  purr(!!(Q&&Q.kind==="pet")||holding);
+  var petting=!!(Q&&Q.kind==="pet")||holding;petAmt+=((petting?1:0)-petAmt)*Math.min(1,dt*5);
   eatT=Math.max(0,eatT-dt);flinch=Math.max(0,flinch-dt*2);
   stretch=Math.max(0,stretch-dt);var sv=stretch>0?Math.sin(Math.PI*(1-stretch/1.6)):0;
-  cat.position.y=.12+H+Math.sin(handPh*2)*.005*petAmt;
+  if(!holding&&!ca)cat.position.y=.12+H+Math.sin(handPh*2)*.005*petAmt;
   var dxc=pos.x-cat.position.x,dzc=pos.z-cat.position.z,near=Math.hypot(dxc,dzc)<6,aa=Math.atan2(dxc,dzc);
   var lookA=near?clamp(Math.atan2(Math.sin(aa-cat.rotation.y),Math.cos(aa-cat.rotation.y)),-1.1,1.1):0;
   head.rotation.y+=(lookA-head.rotation.y)*Math.min(1,dt*4);
   head.rotation.x=.3*petAmt+(eatT>0?.7:0)-sv*.3;head.rotation.z=Math.sin(t*40)*.15*flinch;
   head.position.set(0,.3-petAmt*.03,.3+petAmt*.05*(.5+.5*Math.sin(handPh)));
-  cat.rotation.x=petAmt*.06;cat.scale.x=1+Math.sin(t*55)*.006*petAmt;cat.scale.z=1+.15*sv;
+  cat.rotation.x=petAmt*.06;cat.rotation.z=holding?Math.sin(bobT*.5)*.06:0;cat.scale.x=1+Math.sin(t*55)*.006*petAmt;cat.scale.z=1+.15*sv;
   var closed=petAmt>.4||eatT>0||(t%4)<.12;eyes[0].scale.y=eyes[1].scale.y=closed?.15:1;cat.scale.y=1+Math.sin(t*2)*.012-sv*.08;
   for(i=0;i<4;i++){tail[i].rotation.y=Math.sin(t*(1+happy/50+petAmt*2)+i*.6)*.28;if(!i)tail[i].rotation.x=-.5-petAmt*.5-sv*.4}
   /* effects */
