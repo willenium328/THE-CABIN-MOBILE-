@@ -23,7 +23,7 @@ jobs:
       - name: Package IPA
         run: |
           mkdir -p Payload
-          cp -r build/App.xcarchive/Products/Applications/App.app Payload/
+          cp -r build/App./Products/Applications/App.app Payload/
           zip -r TheCabin.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
