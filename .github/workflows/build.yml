@@ -7,10 +7,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Setup App
         run: |
+          sips -z 1024 1024 -s format png assets/icon.* --out assets/icon.png
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          npm install @capacitor/core @capacitor/cli @capacitor/ios @capacitor/assets
           npx cap init "The Cabin" "com.willenium328.thecabin" --web-dir=www
           npx cap add ios
+          npx capacitor-assets generate --ios
           npx cap sync ios
       - name: Build Unsigned App
         run: |
@@ -19,11 +21,11 @@ jobs:
             -configuration Release \
             -sdk iphoneos \
             -archivePath build/App.xcarchive \
-            archive CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+            archive CODE_SIGN_IDENTITY="" CODE_SIGN_REQUIRED=NO CODE_SIGN_ALLOWED=NO
       - name: Package IPA
         run: |
           mkdir -p Payload
-          cp -r build/App./Products/Applications/App.app Payload/
+          cp -r build/App.xcarchive/Products/Applications/App.app Payload/
           zip -r TheCabin.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
