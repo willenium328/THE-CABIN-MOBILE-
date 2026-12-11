@@ -84,9 +84,29 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;image-renderi
 #trapui i{display:block;width:220px;height:10px;border:1px solid #6b6556;background:#0a0a0a;padding:1px;margin:3px auto 4px}
 #trapui b{display:block;height:100%;width:0;background-color:#c9402e;background-image:repeating-linear-gradient(90deg,transparent 0 8px,rgba(0,0,0,.7) 8px 10px)}
 #hurt{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,rgba(120,0,0,.15) 20%,rgba(170,10,10,.85) 100%)}
+body.menu #hudL,body.menu #stick,body.menu #look,body.menu #cap,body.menu #act,body.menu #act2,body.menu #nav,body.menu #ret,body.menu #item{display:none!important}
+.mov{background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.08) 38%,rgba(0,0,0,.08) 62%,rgba(0,0,0,.65))}
+.mcard{background:transparent;border:0;color:#ece8df;max-width:620px;overflow:visible}
+.mcard small{color:#cfc9b6;text-shadow:1px 1px 0 #000}
+.mcard h1{font-size:4.2rem;letter-spacing:.22em;text-shadow:3px 3px 0 #000;margin:0 0 6px}
+.mcard p{color:#e6e0cf;text-shadow:1px 1px 0 #000}
+.mcard .hint{font-size:.72rem;opacity:.8;margin-top:10px}
+.go.big{font-size:2.1rem;padding:6px 34px;background:rgba(10,10,8,.72);color:#ece8df;border:3px solid #ece8df;box-shadow:3px 3px 0 #000}
+.go.big:hover,.go.big:active{background:rgba(60,50,30,.85);color:#d8b25a;border-color:#d8b25a}
+.ov.mov{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 4px) 14px calc(env(safe-area-inset-bottom,0px) + 8px)}
+.mcard{padding-top:4px}
+.mcard h1{font-size:3.2rem;margin:0 0 2px}
+.mcard .modes{margin-top:2px}
+.mbot{text-align:center;max-width:560px;color:#e6e0cf;text-shadow:1px 1px 0 #000}
+.mbot p{margin:0 0 4px;font:400 .85rem/1.4 "Special Elite","Courier New",monospace;color:#e6e0cf}
+.mbot .hint{font-size:.7rem;opacity:.8}
+.ov:not(.mov) .mbot{display:none}
+.go.dis{opacity:.5;border-style:dashed;cursor:not-allowed}
+.go.big.dis:hover,.go.big.dis:active{background:rgba(10,10,8,.72);color:#ece8df;border-color:#ece8df}
+.go.big{font-size:1.7rem;padding:5px 24px}
 </style>
 </head>
-<body>
+<body class="menu">
 <canvas id="c"></canvas><div id="look"></div><div class="vig"></div><div class="scan"></div><div class="grain" id="grain"></div><div id="frost"></div>
 <div id="hudL">
   <div id="bars"><div class="st" id="st1"><label>HEALTH</label><i><b id="hpb"></b></i></div>
@@ -104,7 +124,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;image-renderi
 <div id="stick"><i id="knob"></i></div>
 <div id="act"><span id="actl"></span></div><div id="act2"><span id="act2l"></span></div><div id="mash"><span>PRY IT OPEN</span><i><b id="mashb"></b></i><button id="mashbtn">TAP!</button></div><div id="trapui"><span>STUCK IN A BEAR TRAP</span><i><b id="trapb"></b></i><span style="font-size:.9rem;opacity:.8">SWING THE CAMERA AROUND</span></div><div id="hurt"></div>
 <div id="fade"></div><div id="lids"></div>
-<div class="ov" id="ov"><div class="card" id="card"><small>PART ONE</small><h1>THE CABIN</h1><p>We did something we can’t take back. The sirens faded hours ago, and nobody followed. Out here there’s only snow, an old cabin, and Roger, who hasn’t left our side.</p><p style="font-size:.8rem">Left stick: walk. Drag the right side: look. Aim the square dot at something, then press the button. When a key prompt floats in the air, press it (or tap it) as the ring closes.</p><div class="modes"><div><button class="go" id="goS">STORY MODE</button><p>A short story with an ending.</p></div><div><button class="go" id="goV">SURVIVAL MODE</button><p>No story. Endless. Last as long as you can.</p></div></div></div></div>
+<div class="ov mov" id="ov"><div class="card mcard" id="card"><small>A SURVIVAL STORY</small><h1>THE CABIN</h1><div class="modes"><div><button class="go big" id="goS">STORY</button><p>A short story with an ending.</p></div><div><button class="go big" id="goV">SURVIVAL</button><p>No story. Endless.</p></div><div><button class="go big dis" id="goM" aria-disabled="true">MULTIPLAYER</button><p id="goMp">Coming soon.</p></div></div></div><div class="mbot"><p>We did something we can’t take back. The sirens faded hours ago, and nobody followed. Out here there’s only snow, an old cabin, and Roger.</p><p class="hint">Left stick: walk · Drag the right side: look · Aim the square dot, then press the button</p></div></div>
 <div id="rot">Turn your phone sideways<small>If it doesn’t rotate, switch off Portrait Orientation Lock in Control Center.</small></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -202,23 +222,33 @@ while(n<N&&guard++<9000){
 }
 bx(16,.03,16,M(tFrost),16,.02,-34);
 function mkTrap(x,z){
-  var g=new T.Group(),mt=M(tMetal),dk=M(0x2a2218),y=terr(x,z)+.03;
-  g.position.set(x,y,z);g.rotation.y=Math.random()*6.28;S.add(g);
-  bx(.7,.05,.34,mt,0,0,0,g);bx(.14,.06,.4,dk,0,.03,0,g);
+  var g=new T.Group(),mt=M(0x8c95a4),dk=M(0x3a3630),sn=M(tRoof),y=terr(x,z)-.01;
+  g.position.set(x,y,z);g.rotation.y=Math.random()*6.28;g.scale.set(.55,.55,.55);S.add(g);
+  bx(.7,.05,.34,mt,0,0,0,g);bx(.14,.06,.4,dk,0,.03,0,g);bx(.5,.03,.26,sn,0,.05,0,g);
   var jl=new T.Group(),jr=new T.Group();jl.position.set(-.3,.03,0);jr.position.set(.3,.03,0);g.add(jl);g.add(jr);
-  bx(.32,.04,.46,mt,-.16,0,0,jl);bx(.32,.04,.46,mt,.16,0,0,jr);
-  for(var k2=0;k2<6;k2++){bx(.05,.1,.05,mt,-.31,.06,-.2+k2*.08,jl);bx(.05,.1,.05,mt,.31,.06,-.2+k2*.08,jr)}
+  bx(.32,.04,.46,mt,-.16,0,0,jl);bx(.32,.04,.46,mt,.16,0,0,jr);bx(.22,.03,.34,sn,-.14,.04,0,jl);bx(.22,.03,.34,sn,.14,.04,0,jr);
+  for(var k2=0;k2<6;k2++){bx(.05,.08,.05,dk,-.31,.05,-.2+k2*.08,jl);bx(.05,.08,.05,dk,.31,.05,-.2+k2*.08,jr)}
   return {g:g,jl:jl,jr:jr,x:x,z:z,y:y,armed:true,sn:0};
 }
 var traps=[];
-(function(){var tries=0;while(traps.length<18&&tries++<900){
+(function(){var tries=0;while(traps.length<16&&tries++<900){
   var a=Math.random()*6.28,r=14+Math.random()*38,x=Math.cos(a)*r,z=Math.sin(a)*r+3;
   if(Math.abs(x)<4&&z>0)continue;if(nearTrail(x,z))continue;
   if(Math.hypot(x-16,z+34)<11||Math.hypot(x-14,z+12)<5||Math.hypot(x-6,z+38)<7)continue;
   var bad=false;for(var q6=0;q6<TRE.length;q6++)if(Math.abs(TRE[q6].x-x)<1.6&&Math.abs(TRE[q6].z-z)<1.6){bad=true;break}
   if(bad)continue;traps.push(mkTrap(x,z));
-}})();
-var legG=new T.Group();bx(.17,.12,.3,M(0x2a2018),0,.1,.03,legG);bx(.16,.7,.16,M(0x3a4f78),0,.5,0,legG);legG.visible=false;S.add(legG);
+}
+for(var tq=0;tq<7;tq++){var sgm=tq%3,ta2=TR[sgm],tb2=TR[sgm+1],ff2=.3+Math.random()*.55,tx3=ta2[0]+(tb2[0]-ta2[0])*ff2+(Math.random()-.5)*1.4,tz3=ta2[1]+(tb2[1]-ta2[1])*ff2+(Math.random()-.5)*1.4;
+  if(Math.hypot(tx3-14,tz3+12)<3||Math.hypot(tx3-6,tz3+36)<5||Math.hypot(tx3-5.5,tz3-1)<4)continue;traps.push(mkTrap(tx3,tz3))}
+})();
+var AV=new T.Group(),avL=[],avA=[],avJ=M(0x3d4638),avN=M(0x3a4f78),avB=M(0x2a2018),avS=M(tSkin);S.add(AV);
+bx(.5,.64,.26,avJ,0,1.15,0,AV);var avH=bx(.34,.34,.34,avS,0,1.62,0,AV);avH.visible=false;
+[-1,1].forEach(function(sd){
+  var a3=new T.Group();a3.position.set(sd*.34,1.42,0);AV.add(a3);bx(.14,.55,.14,avJ,0,-.28,0,a3);bx(.12,.12,.12,avS,0,-.61,0,a3);avA.push(a3);
+  var l3=new T.Group();l3.position.set(sd*.13,.8,0);AV.add(l3);bx(.2,.8,.2,avN,0,-.4,0,l3);bx(.22,.12,.3,avB,0,-.76,.04,l3);avL.push(l3);
+});
+AV.visible=false;
+var legG=new T.Group();bx(.13,.09,.24,M(0x2a2018),0,.06,.02,legG);bx(.11,.4,.11,M(0x3a4f78),0,.29,0,legG);legG.visible=false;S.add(legG);
 for(k=0;k<TR.length-1;k++){var ta=TR[k],tb=TR[k+1],dx=tb[0]-ta[0],dz=tb[1]-ta[1],len=Math.hypot(dx,dz),np=Math.floor(len/7);for(var m=1;m<=np;m++){var f=m/(np+1),px=ta[0]+dx*f-dz/len*1.3,pz=ta[1]+dz*f+dx/len*1.3;bx(.12,1.5,.12,M(tBark),px,.75,pz);bx(.15,.22,.15,M(0x8a2a22),px,1.3,pz)}}
 var BU=[[-9,8],[10,9],[12.5,-8.5],[19,-17],[15,-30],[-10,-8]],bushes=[];
 BU.forEach(function(p){var g=new T.Group(),br=[];g.position.set(p[0],terr(p[0],p[1]),p[1]);S.add(g);bx(.9,.55,.9,M(tPine),0,.28,0,g);
@@ -328,7 +358,7 @@ function drone(){if(!AC)return;var os=AC.createOscillator(),g=AC.createGain();os
 
 /* state */
 var pos=V3(0,0,15),yaw=0,pitch=0,mv={x:0,y:0},keys={},step=0,playing=false,ended=false,locked=false,fading=false,day=false;
-var snug=null,tpS=null,jx=0,jz=0,pOff=0,crOpen=0,crateOpened=false,holding=false,ca=null,da=null,gy=0,mode=0,survT=0,dayN=1,crateT=0,stretch=0,slp=null,camY=1.6,camR=0,happy=50,health=100,hunger=80,warmth=70,outW=0,wW=0,carry=0,cans=4,bond=0,fuel=0,hasKey=false,catFollow=false,seen=0,petAmt=0,eatT=0,flinch=0,swing=0,kick=0,handPh=0,handLift=0,bobT=0,stepT=0,warn1=0,warn2=0,warnF=0,itemT=0;
+var bodyYaw=0,walkPh=0,snug=null,tpS=null,jx=0,jz=0,pOff=0,crOpen=0,crateOpened=false,holding=false,ca=null,da=null,gy=0,mode=0,survT=0,dayN=1,crateT=0,stretch=0,slp=null,camY=1.6,camR=0,happy=50,health=100,hunger=80,warmth=70,outW=0,wW=0,carry=0,cans=4,bond=0,fuel=0,hasKey=false,catFollow=false,seen=0,petAmt=0,eatT=0,flinch=0,swing=0,kick=0,handPh=0,handLift=0,bobT=0,stepT=0,warn1=0,warn2=0,warnF=0,itemT=0;
 var last=performance.now(),cq=[],ct=0,curT=null,Q=null,lx=0,ly=0,LET=["W","A","S","D","E","F"],pv=V3(0,0,0),q=$("q");
 var OBJ={1:"Climb the steps and get inside",2:"Find Roger in his bed",3:"Chop down a tree",4:"Carry a log to the fire",5:"Eat something",6:"Check the radio on the table",7:"Get some sleep",8:"Feed Roger breakfast",9:"Read the note by the door",10:"Follow the trail markers to the cairn",11:"Reach the shed past the lake",12:"Open the crate",13:"Go back to the cabin"};
 function setStep(n){if(mode===1)return;step=n;$("objt").textContent=OBJ[n]||""}
@@ -345,7 +375,7 @@ function setDay(){
 }
 function setNight(){day=false;S.background=skyN;S.fog.color.set(0x0b1320);S.fog.density=.06;hemi.color.set(0x5f7494);hemi.groundColor.set(0x1a2230);moon.color.set(0xa9bbd8);winM.forEach(function(w){w.material.color.set(0x40536e)})}
 function survObj(){$("objt").textContent="Survive. Day "+dayN}
-function endCard(h,p,btn){$("card").innerHTML="<small>"+h[0]+"</small><h1>"+h[1]+"</h1><p>"+p+"</p><button class=\"go\" id=\"again\">"+btn+"</button>";$("ov").style.display="grid";$("again").onclick=function(){location.reload()}}
+function endCard(h,p,btn){$("ov").className="ov";$("card").className="card";document.body.classList.remove("menu");$("card").innerHTML="<small>"+h[0]+"</small><h1>"+h[1]+"</h1><p>"+p+"</p><button class=\"go\" id=\"again\">"+btn+"</button>";$("ov").style.display="grid";$("again").onclick=function(){location.reload()}}
 function hearts3(n){for(var z=0;z<n;z++){var s3=new T.Sprite(new T.SpriteMaterial({map:heartTex,transparent:true,depthWrite:false}));s3.scale.set(.2,.2,.2);s3.position.set(cat.position.x+(Math.random()-.5)*.4,cat.position.y+.53,cat.position.z+(Math.random()-.5)*.3+.15);s3.userData.l=1.3;S.add(s3);hearts.push(s3)}}
 function chips(c,at){for(var z=0;z<10;z++){var m2=bx(.06,.06,.06,M(c),at.x,at.y,at.z);parts.push({m:m2,v:V3((Math.random()-.5)*3,1+Math.random()*2.5,(Math.random()-.5)*3),l:.7})}}
 function dropLog(x,z,ry){var m3=bx(.24,.24,.8,M(tLog),x,.14+terr(x,z),z);m3.rotation.y=ry;logs.push({m:m3,p:m3.position,picked:false})}
@@ -480,7 +510,7 @@ addEventListener("keydown",function(e){
 });
 addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=0});
 function startGame(m){
-  mode=m;
+  mode=m;document.body.classList.remove("menu");
   try{AC=new(window.AudioContext||window.webkitAudioContext)();noise(2,380,.05,true);drone()}catch(e){}
   $("ov").style.display="none";playing=true;inv();bars();
   if(m===0){gy=terr(0,15);setStep(1);say("Left stick to walk. Drag the right side of the screen to look.",3800);say("Snow’s covering our tracks. Good.",2800);say("There. The cabin, up on the rise.",2600);say("Climb the steps and get the door open.",3000)}
@@ -488,6 +518,7 @@ function startGame(m){
     say("Survive as long as you can. Keep the fire lit, keep eating, stay warm.",4200);say("Chop trees for logs. Berries grow back. Roger’s asleep in his bed.",4200)}
 }
 $("goS").onclick=function(){startGame(0)};$("goV").onclick=function(){startGame(1)};
+$("goM").onclick=function(){$("goMp").textContent="Not available yet.";after(1800,function(){$("goMp").textContent="Coming soon."})};
 
 function col(p){
   for(var it=0;it<2;it++)for(var i=0;i<COL.length;i++){
@@ -614,7 +645,7 @@ function loop(now){
   jx=jz=pOff=0;
   if(playing&&!ended&&!tpS&&!locked&&!fading&&!slp&&!snug&&!ca&&!da){
     for(i=0;i<traps.length;i++){var tr3=traps[i];
-      if(tr3.armed&&Math.hypot(pos.x-tr3.x,pos.z-tr3.z)<.6&&Math.abs(gy-tr3.y)<.8){
+      if(tr3.armed&&Math.hypot(pos.x-tr3.x,pos.z-tr3.z)<.4&&Math.abs(gy-tr3.y)<.8){
         tr3.armed=false;tpS={t:0,tr:tr3,phase:"stuck",prog:0,idle:0,ly:yaw,lp:pitch,ft:0,thud:0,cl:0};fading=true;pos.x=tr3.x;pos.z=tr3.z;
         health=Math.max(0,health-45);bars();tone(900,160,.25,.4,"square");tone(110,60,.5,.3,"sawtooth");kick=1;
         var hu=$("hurt");hu.style.transition="none";hu.style.opacity=.9;void hu.offsetWidth;hu.style.transition="opacity 1.6s";hu.style.opacity=0;
@@ -633,7 +664,7 @@ function loop(now){
       var tt3=T0.t,sp4=1+T0.prog*.8;
       camY=.95+Math.sin(tt3*9*sp4)*.08;camR=Math.sin(tt3*13)*.05;jx=Math.sin(tt3*31)*.015;jz=Math.cos(tt3*27)*.015;pOff=Math.sin(tt3*7)*.02;
       T0.cl-=dt;if(T0.cl<=0){T0.cl=.4+Math.random()*.3;tone(260+Math.random()*200,140,.1,.1,"square");if(Math.random()<.5)tone(90,60,.25,.12,"sawtooth")}
-      legG.position.set(tr4.x,tr4.y,tr4.z);legG.rotation.z=Math.sin(tt3*14)*.06;legG.rotation.x=Math.cos(tt3*11)*.05;
+      legG.position.set(tr4.x+Math.sin(yaw)*.16,tr4.y,tr4.z+Math.cos(yaw)*.16);legG.rotation.z=Math.sin(tt3*14)*.06;legG.rotation.x=Math.cos(tt3*11)*.05;
       if(T0.prog>=1){T0.phase="fall";T0.ft=0;$("trapui").style.display="none";legG.visible=false;tone(220,70,.5,.25,"sawtooth");say("Free… but my leg buckles.",2400)}
     }else{
       T0.ft+=dt;var ff=T0.ft,dn=ez(ff/.45),upf=ez((ff-1.5)/.9);
@@ -644,6 +675,13 @@ function loop(now){
   }
   kick=Math.max(0,kick-dt*6);swing=Math.max(0,swing-dt*4.5);
   var shv=warmth<25?(25-warmth)/25*.012:0;C.position.set(pos.x+jx,gy+camY+Math.sin(bobT)*.03*mag,pos.z+jz);C.rotation.set(pitch-kick*.07+pOff+Math.sin(now/37)*shv,yaw+Math.cos(now/41)*shv,camR);
+  var bodyOn=playing&&!slp&&!snug&&!tpS;AV.visible=bodyOn;
+  if(bodyOn){
+    bodyYaw=lerpA(bodyYaw,yaw,Math.min(1,dt*7));walkPh+=dt*9*mag;
+    AV.position.set(pos.x+Math.sin(bodyYaw)*.22,gy,pos.z+Math.cos(bodyYaw)*.22);AV.rotation.y=bodyYaw+Math.PI;AV.scale.y=Math.max(.55,Math.min(1,camY/1.6));
+    var sw5=Math.sin(walkPh)*.65*mag;avL[0].rotation.x=sw5;avL[1].rotation.x=-sw5;avA[0].rotation.x=-sw5*.7;avA[1].rotation.x=sw5*.7;
+  }else bodyYaw=yaw;
+  if(!playing&&!ended){C.position.set(Math.sin(t*.12)*2.4,2.5+Math.sin(t*.17)*.25,11.5+Math.sin(t*.09)*1.3);C.lookAt(0,H+1.8,0)}
   toolG.rotation.x=.35-1.35*swing;
   if(holding||ca){
     C.updateMatrixWorld();
