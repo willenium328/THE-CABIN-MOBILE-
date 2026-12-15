@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The Cabin</title>
-<meta name="claude:search" content="The Cabin is a retro, PS1-style first-person survival story in landscape mode. You and your cat Roger hide in a snowy cabin after doing something you can't undo. Touch joystick to walk, drag to look, health and hunger bars, chop wood and carry logs to the fire, pet Roger in a quick time event, then follow trail markers to a locked ranger shed for supplies.">
+<meta name="claude:search" content="The Cabin is a retro, PS1-style first-person survival story in landscape mode. You and your cat Roger (orange tabby or black cat with green eyes, your choice in the Editor) hide in a snowy cabin after doing something you can't undo. Touch joystick to walk, drag to look, health and hunger bars, chop wood and carry logs to the fire, pet Roger in a quick time event, then follow trail markers to a locked ranger shed for supplies. Spend coins in the item shop on a fedora or purple glasses.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=VT323&display=swap">
@@ -162,6 +162,21 @@ body #act span,body #act2 span{font-size:.95rem;line-height:1.05;padding:3px;ove
 .avrows .avr{padding-left:10px;margin-bottom:4px}
 .avm{font:400 1.05rem VT323,monospace;color:#d8b25a;background:transparent;border:0;padding:0 4px;margin-left:4px;cursor:pointer;letter-spacing:.12em;text-shadow:1px 1px 0 #000}
 .avtabs{display:flex;gap:22px;margin:0 0 4px}
+.shop{display:flex;gap:14px;margin-top:6px}
+.shi{display:flex;flex-direction:column;align-items:center;gap:1px;background:rgba(10,10,8,.72);border:2px solid #6b6556;padding:8px 14px 4px;min-width:9.5rem}
+.shn{font:400 1.25rem VT323,monospace;letter-spacing:.12em;color:#d8b25a;text-shadow:2px 2px 0 #000;text-align:center}
+.shp{font:400 1.15rem VT323,monospace;letter-spacing:.1em;color:#f0c24a;text-shadow:2px 2px 0 #000}
+.shi .go:disabled{opacity:.5;cursor:default}
+.achl{display:flex;flex-direction:column;gap:8px;margin-top:6px;max-height:50vh;overflow-y:auto;padding-right:12px;min-width:17rem}
+.ach{display:flex;align-items:center;gap:12px;background:rgba(10,10,8,.72);border:2px solid #6b6556;padding:6px 14px}
+.ach b{display:block;font:400 1.4rem VT323,monospace;letter-spacing:.14em;color:#d8b25a;text-shadow:2px 2px 0 #000}
+.ach i{display:block;font:400 1.05rem VT323,monospace;font-style:normal;color:#f0c24a;text-shadow:1px 1px 0 #000}
+.achi{width:26px;height:26px;flex:none;border:2px solid #6b6556;background:#3a3a38}
+.achi.on{border-color:#1a1208;background:#d8b25a;box-shadow:inset -4px -4px 0 #a8842f,inset 3px 3px 0 #f0d890}
+.ach.off{filter:grayscale(1);opacity:.5}
+.ach.off b{color:#9a9588}
+.shcode{display:flex;gap:10px;align-items:center;margin-top:10px}
+.shcode .tin{width:11rem;font-size:1.4rem}
 .ov.mov .avtabs .go{font-size:1.35rem;opacity:.5}
 .ov.mov .avtabs .go.on{opacity:1;color:#d8b25a}
 #rotH{position:fixed;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:21;pointer-events:none;font:400 1rem VT323,monospace;letter-spacing:.2em;color:#cfc9b6;opacity:.5;text-shadow:1px 1px 0 #000;display:none}
@@ -194,8 +209,10 @@ body.menu #coins{display:flex}
 <div id="stick"><i id="knob"></i></div>
 <div id="act"><canvas id="acti" width="16" height="16"></canvas><span id="actl"></span></div><div id="act2"><span id="act2l"></span></div><div id="mash"><span>PRY IT OPEN</span><i><b id="mashb"></b></i><button id="mashbtn">TAP!</button></div><div id="trapui"><span>STUCK IN A BEAR TRAP</span><i><b id="trapb"></b></i><span style="font-size:.9rem;opacity:.8">SWING THE CAMERA AROUND</span></div><div id="hurt"></div>
 <div id="fade"></div><div id="lids"></div>
-<div class="ov mov" id="ov"><div class="card mcard" id="card"><small>A SURVIVAL STORY</small><h1>THE CABIN</h1><div class="modes" id="mMain"><div><button class="go big" id="goStart">START</button></div><div><button class="go big" id="goA">AVATAR</button><p>Customize your look.</p></div><div><button class="go big" id="goSet">SETTINGS</button></div></div><div class="modes" id="mPlay" style="display:none"><div><button class="go big" id="goS">STORY</button><p>A short story with an ending.</p></div><div><button class="go big" id="goV">SURVIVAL</button><p>No story. Endless.</p></div><div><button class="go big dis" id="goM" aria-disabled="true">MULTIPLAYER</button><p id="goMp">Checking…</p></div><div><button class="go big" id="goBack">BACK</button></div></div></div></div>
-<div class="ov mov" id="avEd" style="display:none"><div class="card mcard"><small>CUSTOMIZE</small><h1>AVATAR</h1><div class="avtabs"><button class="go on" id="avT1">CLOTHES</button><button class="go" id="avT2">OTHER</button></div><div id="avRows" class="avrows"></div><div class="avbtns"><button class="go" id="avRand">RANDOM</button><button class="go" id="avReset">RESET</button><button class="go" id="avDone">DONE</button></div></div></div>
+<div class="ov mov" id="ov"><div class="card mcard" id="card"><small>A SURVIVAL STORY</small><h1>THE CABIN</h1><div class="modes" id="mMain"><div><button class="go big" id="goStart">START</button></div><div><button class="go big" id="goAch">ACHIEVEMENTS</button></div><div><button class="go big" id="goA">EDITOR</button><p>Avatar and cat.</p></div><div><button class="go big" id="goShop">ITEM SHOP</button><p>Spend your coins.</p></div><div><button class="go big" id="goSet">SETTINGS</button></div></div><div class="modes" id="mPlay" style="display:none"><div><button class="go big" id="goS">STORY</button><p>A short story with an ending.</p></div><div><button class="go big" id="goV">SURVIVAL</button><p>No story. Endless.</p></div><div><button class="go big dis" id="goM" aria-disabled="true">MULTIPLAYER</button><p id="goMp">Checking…</p></div><div><button class="go big" id="goBack">BACK</button></div></div></div></div>
+<div class="ov mov" id="avEd" style="display:none"><div class="card mcard"><small>CUSTOMIZE</small><h1>EDITOR</h1><div class="avtabs"><button class="go on" id="avT1">CLOTHES</button><button class="go" id="avT2">OTHER</button><button class="go" id="avT3">CAT</button></div><div id="avRows" class="avrows"></div><div class="avbtns"><button class="go" id="avRand">RANDOM</button><button class="go" id="avReset">RESET</button><button class="go" id="avDone">DONE</button></div></div></div>
+<div class="ov mov" id="achEd" style="display:none"><div class="card mcard"><small>YOUR PROGRESS</small><h1>ACHIEVEMENTS</h1><div class="achl" id="achRows"></div><p id="achCount"></p><div class="avbtns"><button class="go" id="achDone">DONE</button></div></div></div>
+<div class="ov mov" id="shopEd" style="display:none"><div class="card mcard"><small>SPEND YOUR COINS</small><h1>ITEM SHOP</h1><div class="shop" id="shopRows"></div><div class="shcode"><input id="codeIn" class="tin" maxlength="16" placeholder="ENTER CODE" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="go" id="codeGo">REDEEM</button></div><p id="shopMsg" class="lobmsg"></p><div class="avbtns"><button class="go" id="shopDone">DONE</button></div></div></div>
 <div class="ov mov" id="setEd" style="display:none"><div class="card mcard"><small>OPTIONS</small><h1>SETTINGS</h1><div class="setrow"><label for="nameIn">USERNAME</label><input id="nameIn" class="tin" maxlength="12" placeholder="TYPE A NAME" autocomplete="off" autocapitalize="off" spellcheck="false"></div><p id="nameMsg" class="lobmsg"></p><div class="avbtns"><button class="go" id="setDone">DONE</button></div></div></div>
 <div class="ov mov" id="lob" style="display:none"><div class="card mcard"><small>MULTIPLAYER</small><h1>LOBBY</h1>
 <div id="lobsel"><div class="modes"><div><button class="go big" id="mpHost">HOST</button><p>Get a 4-letter code.</p></div><div><input id="mpCode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><br><button class="go big" id="mpJoin">JOIN</button></div></div></div>
@@ -253,6 +270,9 @@ var tCan=tx(16,16,function(g){nz(g,16,16,[150,152,156],14);g.fillStyle="#8a2c22"
 var tFlame=tx(8,8,function(g){nz(g,8,8,[255,140,40],60);for(var i=0;i<10;i++){g.fillStyle="#ffe08a";g.fillRect(rnd(8),rnd(8),1,2)}});
 var tFrost=tx(16,16,function(g){nz(g,16,16,[200,215,235],30);for(var i=0;i<8;i++){g.fillStyle="rgba(255,255,255,.4)";g.fillRect(rnd(16),rnd(16),1,3+rnd(4))}});
 var tEye=tx(8,8,function(g){g.fillStyle="#9ab84a";g.fillRect(0,0,8,8);g.fillStyle="#0a0a08";g.fillRect(3,0,2,8)});
+var tBlk=tx(16,16,function(g){nz(g,16,16,[34,34,40],12);g.fillStyle="rgba(90,92,104,.35)";[3,7,11].forEach(function(x){g.fillRect(x,0,1,16)});grime(g,16,16,4)});
+var tBlkP=tx(8,8,function(g){nz(g,8,8,[52,50,58],12)});
+var tEyeB=tx(8,8,function(g){g.fillStyle="#38e05c";g.fillRect(0,0,8,8);g.fillStyle="#b6ffc4";g.fillRect(1,1,1,1);g.fillStyle="#020402";g.fillRect(3,0,2,8)});
 var tCrate=tx(32,32,function(g){nz(g,32,32,[110,84,52],14);g.fillStyle="rgba(0,0,0,.55)";g.fillRect(0,0,32,2);g.fillRect(0,30,32,2);g.fillRect(0,0,2,32);g.fillRect(30,0,2,32);g.fillRect(0,14,32,2);grime(g,32,32,30)});
 var tNote=tx(8,8,function(g){nz(g,8,8,[214,204,170],14);g.fillStyle="rgba(40,30,20,.6)";for(var y=1;y<8;y+=2)g.fillRect(1,y,6,1)});
 function skyTex(top,bot,stars){var c=document.createElement("canvas");c.width=c.height=128;var g=c.getContext("2d"),gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,top);gr.addColorStop(1,bot);g.fillStyle=gr;g.fillRect(0,0,128,128);for(var i=0;i<stars;i++){g.fillStyle="rgba(255,255,240,"+(.3+Math.random()*.6)+")";g.fillRect(rnd(128),rnd(70),1,1)}var t=new T.CanvasTexture(c);t.magFilter=T.NearestFilter;return t}
@@ -408,6 +428,12 @@ head.position.set(0,.3,.3);cat.add(head);
 bx(.24,.2,.22,cm,0,0,0,head);bx(.07,.1,.05,cm,-.08,.14,-.02,head);bx(.07,.1,.05,cm,.08,.14,-.02,head);bx(.12,.07,.06,wm,0,-.04,.13,head);bx(.04,.03,.02,M(0xa8606a),0,-.01,.17,head);
 [-1,1].forEach(function(s){eyes.push(bx(.05,.045,.02,MB(tEye),s*.06,.03,.115,head))});
 var pr=cat;for(i=0;i<4;i++){var tg=new T.Group();tg.position.set(0,i?0:.2,i?-.12:-.26);pr.add(tg);bx(.065,.065,.12,cm,0,0,-.06,tg);tail.push(tg);pr=tg}
+/* two cats: 0 = orange tabby (Roger), 1 = black cat with green eyes */
+var cmB=M(tBlk),wmB=M(tBlkP),nsO=M(0xa8606a),nsB=M(0x2e2226),eyO=eyes[0].material,eyB=MB(tEyeB),catP={b:[],w:[],n:[]},CATK=0;
+cat.traverse(function(o){if(!o.isMesh)return;if(o.material===cm)catP.b.push(o);else if(o.material===wm)catP.w.push(o);else if(o.material===nsO)catP.n.push(o)});
+function setCatKind(k){k=k===1?1:0;CATK=k;
+  catP.b.forEach(function(o){o.material=k?cmB:cm});catP.w.forEach(function(o){o.material=k?wmB:wm});catP.n.forEach(function(o){o.material=k?nsB:nsO});
+  eyes.forEach(function(e){e.material=k?eyB:eyO})}
 var handW=new T.Group();bx(.14,.05,.15,M(tSkin),0,0,0,handW);
 for(i=0;i<4;i++)bx(.03,.035,.09,M(tSkin),-.048+i*.032,-.005,-.11,handW);
 bx(.05,.04,.1,M(tSkin),.1,0,-.01,handW);bx(.12,.12,.75,M(0x3a3f33),0,.02,.45,handW);bx(.125,.125,.06,M(0x8a8a82),0,.02,.1,handW);
@@ -540,7 +566,7 @@ function finale(){
   ended=true;setStep(0);
   say("I stack the cans on the shelf and feed the fire.",3400);say("No sirens. No headlights. No knock at the door.",3800);
   say("Roger settles on the rug and watches the flames. Waiting for nothing.",4000);say("For the first time since we ran, I think we might be okay.",4000);
-  after(17000,function(){addCoins(20);endCard(["END OF PART ONE","THE CABIN"],"Nobody came. You bonded with Roger "+bond+" times.<br><br>+20 COINS (you have "+coins+")<br><br>To be continued.<br>Try Survival Mode for an endless run.","PLAY AGAIN")});
+  after(17000,function(){addCoins(20);var ga=grantAch("story");endCard(["END OF PART ONE","THE CABIN"],"Nobody came. You bonded with Roger "+bond+" times.<br><br>+20 COINS"+(ga?"<br>ACHIEVEMENT: BEAT THE STORY (+"+ga+" COINS)":"")+"<br>(you have "+coins+")<br><br>To be continued.<br>Try Survival Mode for an endless run.","PLAY AGAIN")});
 }
 var HOLD_OK={snuggle:1,door:1,catbed:1,note:1,radio:1,pantry:1,fireplace:1};
 var fwd=V3(0,0,0),tmpV=V3(0,0,0),tv=V3(0,0,0),catA=V3(0,0,0),FIREA=V3(0,.7+H,-2.4),SHA=V3(-1.8,1.3+H,-2.8);
@@ -610,7 +636,7 @@ function startGame(m){
 }
 $("goS").onclick=function(){startGame(0)};$("goV").onclick=function(){startGame(1)};
 /* ---------- multiplayer: PeerJS 1.5.4 WebRTC, 4-letter lobby code, max 4 players ---------- */
-var nr=null,curPeer=null,mp=false,mpCode="",mpLive=false,mpT=0,myCi=0,remotes={},mpSnapDone=false,mpInfoT=0,MAXP=4,MPCOL=[0x3d4638,0x7a2f2f,0x2f4f7a,0x6b5a2a],PKEYS=["x","y","z","a","cy","p","live","lie","hd","sn","av","ac","sw","st","cr"],rsT=0,rogRemote=null,LANE=[-.5,.5,-.25,.25];
+var nr=null,curPeer=null,mp=false,mpCode="",mpLive=false,mpT=0,myCi=0,remotes={},mpSnapDone=false,mpInfoT=0,MAXP=4,MPCOL=[0x3d4638,0x7a2f2f,0x2f4f7a,0x6b5a2a],PKEYS=["x","y","z","a","cy","p","live","lie","hd","sn","av","ac","sw","st","cr","ck"],rsT=0,rogRemote=null,LANE=[-.5,.5,-.25,.25];
 function PeerC(){return window.Peer||(window.peerjs&&window.peerjs.Peer)}
 $("goM").classList.toggle("dis",!PeerC());
 $("goMp").textContent=PeerC()?"Host or join with a code.":"Not available here.";
@@ -619,7 +645,7 @@ function ranked(){if(!nr)return[];return nr.peers().filter(function(p){return p.
 function lobMsg(t){$("lobmsg").textContent=t}
 function mpSend(o){if(nr&&mpLive)nr.emit("w",o).catch(function(){})}
 function isHost(){var r=ranked();return !!(r[0]&&r[0].isMe&&r[0].sameTab)}
-function safe(v){var s={},i,k,x;if(!v||typeof v!=="object")return s;for(i=0;i<PKEYS.length;i++){k=PKEYS[i];x=v[k];if(typeof x==="number"&&isFinite(x))s[k]=x}if(typeof v.nm==="string")s.nm=v.nm.replace(/[^\w .\-]/g,"").slice(0,12);return s}
+function safe(v){var s={},i,k,x;if(!v||typeof v!=="object")return s;for(i=0;i<PKEYS.length;i++){k=PKEYS[i];x=v[k];if(typeof x==="number"&&isFinite(x))s[k]=x}if(typeof v.nm==="string")s.nm=v.nm.replace(/[^\w .\-]/g,"").slice(0,12);if(typeof v.cn==="string")s.cn=v.cn.replace(/[^\w .\-]/g,"").slice(0,12);return s}
 /* star network: host = lobby code owner (slot 0), relays presence + events between up to 3 guests */
 function mkNet(peer,myId,asHost,hc,cb){
   var n={},R=Object.create(null),C=Object.create(null),H=Object.create(null),P=[],up=true;
@@ -723,7 +749,7 @@ function leaveLobby(m){
   var was=mpLive,k;
   if(nr){try{nr.leave()}catch(e){}nr=null}
   if(curPeer){try{curPeer.destroy()}catch(e){}curPeer=null}
-  mpLive=false;mp=false;mpSnapDone=false;rogRemote=null;
+  mpLive=false;mp=false;mpSnapDone=false;rogRemote=null;setCat(myCat);setCatKind(myCatK);
   for(k in remotes){S.remove(remotes[k].g);delete remotes[k]}
   $("mpinfo").style.display="none";
   $("lobin").style.display="none";$("lobsel").style.display="block";lobMsg(m||"");
@@ -813,9 +839,9 @@ var AVROWS=[
  {k:"hr",l:"HAIR",c:function(i){return avCss(i<7?HRP[i]:HRX[i-7])}},
  {k:"st",l:"STYLE",o:["SHORT","LONG","SPIKY","BALD","MEDIUM"]},
  {k:"jk",l:"JACKET",c:function(i){return i===7?"team":avCss(i>7?JKX[i-8]:JKP[i])}},
- {k:"ht",l:"HAT",o:["NONE","BEANIE","CAP","BUCKET"]},
+ {k:"ht",l:"HAT",o:["NONE","BEANIE","CAP","BUCKET","FEDORA"]},
  {k:"hc",l:"HAT COLOR",c:function(i){return i===6?"team":avCss(i>6?HCX[i-7]:HCP[i])}},
- {k:"gl",l:"GLASSES",o:["NONE","ROUND","SHADES"]},
+ {k:"gl",l:"GLASSES",o:["NONE","ROUND","SHADES","PURPLE"]},
  {k:"sc",l:"SCARF",c:function(i){return i===0?"none":i===7?"team":avCss(i>7?HCX[i-8]:HCP[i-1])}},
  {k:"bp",l:"BACKPACK",o:["OFF","ON"]}];
 var AVG={sk:"o",hr:"o",st:"o"},avTab="c",AVN0={sk:6,hr:7,jk:8,hc:7,sc:8},avPg={};AVROWS.forEach(function(r){r.g=AVG[r.k]||"c"});
@@ -834,7 +860,11 @@ function avRow(r){
 function avBuild(){
   var h="",byK={};
   AVROWS.forEach(function(r){byK[r.k]=r});
-  $("avT1").classList.toggle("on",avTab==="c");$("avT2").classList.toggle("on",avTab==="o");
+  $("avT1").classList.toggle("on",avTab==="c");$("avT2").classList.toggle("on",avTab==="o");$("avT3").classList.toggle("on",avTab==="k");
+  if(avTab==="k"){
+    $("avRows").innerHTML='<div class="avh">CAT</div><div class="avr"><span class="avl">TYPE</span><button class="avo" data-ck="-1">◀</button><span class="avn">'+(myCatK?'BLACK':'ORANGE')+'</span><button class="avo" data-ck="1">▶</button></div><div class="avr"><span class="avl">NAME</span><input id="catIn" class="tin" maxlength="12" placeholder="Roger" autocomplete="off" autocapitalize="words" spellcheck="false" value="'+(myCatRaw||"")+'"></div><p class="lobmsg" style="margin:8px 0 0 10px;max-width:16rem">In multiplayer, the host’s cat and name are used for everyone.</p>';
+    return;
+  }
   AVGR[avTab].forEach(function(g){
     h+='<div class="avh">'+g[0]+'</div>';
     g[1].forEach(function(k){if(k==="hc"&&AVC.ht===0)return;h+=avRow(byK[k])});
@@ -844,10 +874,11 @@ function avBuild(){
 function avChanged(){avSave();menuAvRebuild();avBuild()}
 $("avRows").onclick=function(e){
   var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+  if(b.hasAttribute("data-ck")){pickCatK((myCatK+(+b.getAttribute("data-ck"))+2)%2);avBuild();return}
   var k=b.getAttribute("data-k");if(!AVN[k])return;
   if(b.hasAttribute("data-m")){avPg[k]=avPg[k]?0:1;avBuild();return}
   if(b.hasAttribute("data-i"))AVC[k]=(+b.getAttribute("data-i"))%AVN[k];
-  else AVC[k]=(AVC[k]+(+b.getAttribute("data-d"))+AVN[k])%AVN[k];
+  else{var dd=+b.getAttribute("data-d"),nn=AVC[k],qq;for(qq=0;qq<AVN[k];qq++){nn=(nn+dd+AVN[k])%AVN[k];if(avOk(k,nn))break}AVC[k]=nn}
   avChanged();
 };
 $("goA").onclick=function(){$("ov").style.display="none";$("avEd").style.display="flex";avBuild()};
@@ -855,9 +886,16 @@ $("goStart").onclick=function(){$("mMain").style.display="none";$("mPlay").style
 $("goBack").onclick=function(){$("mPlay").style.display="none";$("mMain").style.display=""};
 $("avT1").onclick=function(){avTab="c";avBuild()};
 $("avT2").onclick=function(){avTab="o";avBuild()};
+$("avT3").onclick=function(){avTab="k";avBuild()};
+$("avRows").oninput=function(e){
+  var t=e.target;if(!t||t.id!=="catIn")return;
+  var v=t.value.replace(/[^\w .\-]/g,"");if(v!==t.value)t.value=v;
+  myCatRaw=cleanName(v);myCat=myCatRaw||"Roger";try{localStorage.setItem("cabinCat",myCatRaw)}catch(e2){}
+  setCat(myCat);
+};
 $("avDone").onclick=function(){$("avEd").style.display="none";$("ov").style.display=""};
 $("avReset").onclick=function(){for(var k in AVD)AVC[k]=AVD[k];avChanged()};
-$("avRand").onclick=function(){for(var k in AVD)AVC[k]=Math.floor(Math.random()*AVN[k]);avChanged()};
+$("avRand").onclick=function(){for(var k in AVD){AVC[k]=Math.floor(Math.random()*AVN[k]);if(!avOk(k,AVC[k]))AVC[k]=0}avChanged()};
 /* your own body (seen when you look down) and hands use the avatar you built; the head is left out so hats never block the camera */
 function rebuildLocalAv(){
   var vis=AV.visible,p=AV.position.clone(),ry=AV.rotation.y,sy=AV.scale.y;
@@ -1076,6 +1114,54 @@ function addCoins(n){
   
 }
 coinUi();
+/* ---------- item shop: Fedora and Purple Glasses, 50 coins each (owned items saved on this device) ---------- */
+var SHOP=[
+ {id:"ht4",k:"ht",i:4,n:"FEDORA",p:50},
+ {id:"gl3",k:"gl",i:3,n:"PURPLE GLASSES",p:50}];
+function shopMsg(t,bad){var e=$("shopMsg");e.textContent=t;e.style.color=bad?"#ff8a70":"#d8b25a"}
+function shopBuild(){
+  var h="";
+  SHOP.forEach(function(s,j){var own=OWN[s.id],eq=AVC[s.k]===s.i;
+    h+='<div class="shi"><div class="shn">'+s.n+'</div><div class="shp">'+(own?'OWNED':s.p+' COINS')+'</div><button class="go" data-j="'+j+'"'+(own&&eq?' disabled':'')+'>'+(own?(eq?'EQUIPPED':'EQUIP'):'BUY')+'</button></div>'});
+  $("shopRows").innerHTML=h;
+}
+$("shopRows").onclick=function(e){
+  var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+  var s=SHOP[+b.getAttribute("data-j")];if(!s)return;
+  if(!OWN[s.id]){
+    if(coins<s.p){shopMsg("Not enough coins. You need "+(s.p-coins)+" more.",1);return}
+    coins-=s.p;try{localStorage.setItem("cabinCoins",String(coins))}catch(e2){}coinUi();
+    OWN[s.id]=1;try{localStorage.setItem("cabinOwn",JSON.stringify(OWN))}catch(e3){}
+    shopMsg("Bought the "+s.n.toLowerCase()+"! Your character is wearing it.",0);
+  }else shopMsg("You’re wearing the "+s.n.toLowerCase()+".",0);
+  AVC[s.k]=s.i;avSave();menuAvRebuild();shopBuild();
+};
+/* codes: each one works once per device */
+var CODES={gillaai:{c:45},mewatdew:{c:5000}},USEDC={};try{USEDC=JSON.parse(localStorage.getItem("cabinCodes")||"{}")||{}}catch(e){USEDC={}}
+function redeemCode(){
+  var raw=$("codeIn").value.replace(/[^\w]/g,"").toLowerCase();
+  if(!raw){shopMsg("Type a code first.",1);return}
+  if(!Object.prototype.hasOwnProperty.call(CODES,raw)){shopMsg("That code isn’t valid.",1);return}
+  if(USEDC[raw]){shopMsg("You already used that code.",1);return}
+  USEDC[raw]=1;try{localStorage.setItem("cabinCodes",JSON.stringify(USEDC))}catch(e2){}
+  addCoins(CODES[raw].c);$("codeIn").value="";shopMsg("Code redeemed! +"+CODES[raw].c+" coins.",0);
+}
+$("codeGo").onclick=redeemCode;
+$("codeIn").oninput=function(){var v=this.value.replace(/[^\w]/g,"");if(v!==this.value)this.value=v};
+$("codeIn").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();redeemCode()}};
+$("goShop").onclick=function(){$("ov").style.display="none";$("shopEd").style.display="flex";$("codeIn").value="";shopMsg("",0);shopBuild()};
+$("shopDone").onclick=function(){$("shopEd").style.display="none";$("ov").style.display=""};
+/* ---------- achievements (saved on this device; locked ones show as ???) ---------- */
+var ACHL=[{id:"story",n:"BEAT THE STORY",d:"Finish the story.",c:5}],ACHV={};try{ACHV=JSON.parse(localStorage.getItem("cabinAch")||"{}")||{}}catch(e){ACHV={}}
+function grantAch(id){var a=null,i;for(i=0;i<ACHL.length;i++)if(ACHL[i].id===id)a=ACHL[i];if(!a||ACHV[id])return 0;ACHV[id]=1;try{localStorage.setItem("cabinAch",JSON.stringify(ACHV))}catch(e){}addCoins(a.c);return a.c}
+function achBuild(){
+  var h="",n=0;
+  ACHL.forEach(function(a){var on=!!ACHV[a.id];if(on)n++;
+    h+='<div class="ach'+(on?'':' off')+'"><span class="achi'+(on?' on':'')+'"></span><div><b>'+(on?a.n:'???')+'</b>'+(on?'<i>'+a.d+' +'+a.c+' COINS</i>':'')+'</div></div>'});
+  $("achRows").innerHTML=h;$("achCount").textContent=n+" / "+ACHL.length+" UNLOCKED";
+}
+$("goAch").onclick=function(){$("ov").style.display="none";$("achEd").style.display="flex";achBuild()};
+$("achDone").onclick=function(){$("achEd").style.display="none";$("ov").style.display=""};
 /* ---------- square interact buttons: paw icon for petting Roger, axe icon for chopping a tree ---------- */
 var ACTI={pet:{m:["................", "....XXXXXXXX....", "...XXWWXXWWXX...", "...XWWWXXWWWX...", "...XXWWXXWWXX...", ".XXXXXXXXXXXXXX.", "XXWWX......XWWXX", "XWWWX......XWWWX", "XWWWXXXXXXXXWWWX", "XXXXWWWWWWWWXXXX", "...XWWWWWWWWX...", "...XWWWWWWWWX...", "...XWWWWWWWWX...", "...XXSSSSSSXX...", "....XXXXXXXX....", "................"],p:{X:0x1a1208,W:0xe8e2d0,S:0xb9b29c}},chop:{m:["................", "........XXXX....", "......XXXLLXX...", "......XLLMMLXX..", "......XLMMMMLX..", "......XLMMMMMX..", "......XXLMMMXX..", ".....XXBLMMMX...", "....XXBBBXXXX...", "...XXBBBXX......", "..XXBBBXX.......", ".XXBBBXX........", "XXBBBXX.........", "XBBBXX..........", "XXBXX...........", ".XXX............"],p:{X:0x1a1208,B:0x8a5a2b,D:0x5a3a1a,M:0xa9b2bc,L:0xeef3f8}}},actK="";
 function actIcon(tg){
@@ -1104,6 +1190,28 @@ $("nameIn").oninput=function(){
 };
 $("setDone").onclick=function(){$("setEd").style.display="none";$("ov").style.display="";mpNote()};
 mpNote();
+/* ---------- cat name: editable in the Editor; in multiplayer everyone uses the host's cat name ---------- */
+var CATN="Roger",myCat="Roger",myCatRaw="",myCatK=0;
+(function(){try{myCatK=localStorage.getItem("cabinCatK")==="1"?1:0}catch(e){}setCatKind(myCatK)})();
+function pickCatK(k){myCatK=k===1?1:0;try{localStorage.setItem("cabinCatK",String(myCatK))}catch(e){}setCatKind(myCatK)}
+(function(){try{var v=cleanName(localStorage.getItem("cabinCat")||"");if(v){myCatRaw=v;myCat=v}}catch(e){}CATN=myCat})();
+function catSub(str){return str.replace(/ROGER/g,CATN.toUpperCase()).replace(/Roger/g,CATN).replace(/roger/g,CATN.toLowerCase())}
+function catNode(n){
+  var pn=n.parentNode;if(pn&&(pn.nodeName==="SCRIPT"||pn.nodeName==="STYLE"))return;
+  var v=n.nodeValue;if(v===n.__r)return;
+  if(/roger/i.test(v))n.__o=v;else if(n.__o!==undefined)delete n.__o;
+  if(n.__o===undefined)return;
+  var nv=catSub(n.__o);n.__r=nv;if(n.nodeValue!==nv)n.nodeValue=nv;
+}
+function catWalk(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode()))catNode(n)}
+function setCat(nm){nm=nm||"Roger";if(nm===CATN)return;CATN=nm;catWalk(document.body)}
+new MutationObserver(function(ms){
+  for(var i=0;i<ms.length;i++){var m=ms[i],j,a;
+    if(m.type==="characterData")catNode(m.target);
+    else for(j=0;j<m.addedNodes.length;j++){a=m.addedNodes[j];if(a.nodeType===3)catNode(a);else if(a.nodeType===1)catWalk(a)}
+  }
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
+catWalk(document.body);
 function addHappy(d){happy=Math.max(0,Math.min(100,happy+d));mpSend({t:"hap",d:d})}
 function lieAmt(){
   if(snug){var t=snug.t;return t<1.4?0:t<13.6?ez((t-1.4)/2.2):1-ez((t-13.6)/2.2)}
@@ -1112,15 +1220,17 @@ function lieAmt(){
 }
 function dropRoger(){holding=false;ca=null;locked=false;handX.visible=false}
 /* ---------- avatar customization ---------- */
-var AVD={sk:0,hr:0,st:0,jk:7,ht:1,hc:6,gl:0,sc:7,bp:0},AVN={sk:14,hr:15,st:5,jk:16,ht:4,hc:15,gl:3,sc:16,bp:2},AVO=["sk","hr","st","jk","ht","hc","gl","sc","bp"],
+var AVD={sk:0,hr:0,st:0,jk:7,ht:1,hc:6,gl:0,sc:7,bp:0},AVN={sk:14,hr:15,st:5,jk:16,ht:5,hc:15,gl:4,sc:16,bp:2},AVO=["sk","hr","st","jk","ht","hc","gl","sc","bp"],
     SKP=[0,0xf5d0b0,0xe0ac7e,0xb97a4a,0x8d5524,0x5c3a21],HRP=[0x3a2a1c,0x15110d,0xd8b25a,0xb5482f,0xcfcfcf,0xd16a9a,0x3a6fd1],
     JKP=[0x3d4638,0x7a2f2f,0x2f4f7a,0x6b5a2a,0x2e2e33,0x5b3a5e,0x2f6b5e],HCP=[0xa8342b,0xd8b25a,0xe0dccf,0x3a5f8f,0x2e2e33,0x3f7a4a],
     TEAMH=[0xa8342b,0xd8b25a,0xe0dccf,0x3a5f8f],TEAMS=[0xd8b25a,0xa8342b,0x3a5f8f,0xe0dccf];
 var SKX=[0xfbe3d0,0xd9a066,0x6e4426,0x3e2615,0x8fb07a,0xb8c8e0,0xb59ad0,0xd46a5c],HRX=[0x6b4a2b,0xf2f2f2,0x7a1f1f,0x2e7d4f,0x7e4bb5,0xe86a1a,0x1fb5b5,0xff4fa0],
     JKX=[0x8a1d1d,0x1d3b7a,0x1f5d3a,0xc9a43a,0xd8d4c8,0x111111,0x7a4a2a,0xb5578a],HCX=[0x8a1d1d,0x1d3b7a,0x1f5d3a,0x7a4a2a,0x111111,0xb5578a,0xe86a1a,0x7e4bb5];
 function avSk(i){return i<6?SKP[i]:SKX[i-6]}
+var OWN={ht4:0,gl3:0};try{var o0=JSON.parse(localStorage.getItem("cabinOwn")||"{}")||{};OWN.ht4=o0.ht4?1:0;OWN.gl3=o0.gl3?1:0}catch(e){}
+function avOk(k,i){return k==="ht"&&i===4?!!OWN.ht4:(k==="gl"&&i===3?!!OWN.gl3:true)}
 function avLoad(){var o={},k,v={};try{v=JSON.parse(localStorage.getItem("cabinAv")||"{}")||{}}catch(e){v={}}
-  for(k in AVD)o[k]=(typeof v[k]==="number"&&isFinite(v[k]))?Math.floor(Math.abs(v[k]))%AVN[k]:AVD[k];return o}
+  for(k in AVD)o[k]=(typeof v[k]==="number"&&isFinite(v[k]))?Math.floor(Math.abs(v[k]))%AVN[k]:AVD[k];if(!avOk("ht",o.ht))o.ht=AVD.ht;if(!avOk("gl",o.gl))o.gl=AVD.gl;return o}
 var AVC=avLoad();
 function avSave(){try{localStorage.setItem("cabinAv",JSON.stringify(AVC))}catch(e){}}
 function avPack(c){var n=0,i;for(i=0;i<AVO.length;i++)n=n*AVN[AVO[i]]+((c[AVO[i]]|0)%AVN[AVO[i]]);return n}
@@ -1161,10 +1271,12 @@ function mkAvatar(ci,cfg,noHead){
   if(ht===1){bx(.4,.08,.4,hatd,0,1.84,0,g);bx(.36,.15,.36,hat,0,1.945,0,g);bx(.12,.12,.12,M(0xe8e4d8),0,2.075,0,g)}
   else if(ht===2){bx(.37,.14,.37,hat,0,1.93,-.005,g);bx(.34,.03,.2,hatd,0,1.865,.27,g)}
   else if(ht===3){bx(.54,.04,.54,hatd,0,1.85,0,g);bx(.38,.16,.38,hat,0,1.94,0,g)}
+  else if(ht===4){bx(.58,.035,.58,hatd,0,1.85,0,g);bx(.38,.17,.38,hat,0,1.955,0,g);bx(.395,.04,.395,M(0x2a1c10),0,1.9,0,g);bx(.22,.03,.4,hat,0,2.055,0,g)}
   /* face */
   [-1,1].forEach(function(q){bx(.05,.06,.04,ey,q*.085,1.7,.19,g);bx(.09,.025,.04,hr,q*.085,1.78,.185,g)});
   bx(.05,.06,.07,sd,0,1.64,.205,g);bx(.1,.025,.04,M(0x6a3a2e),0,1.57,.19,g);
   if(c.gl===1){var fr=M(0xd8b25a);[-1,1].forEach(function(q){bx(.13,.02,.04,fr,q*.085,1.755,.2,g);bx(.13,.02,.04,fr,q*.085,1.645,.2,g);bx(.02,.11,.04,fr,q*.085-.055,1.7,.2,g);bx(.02,.11,.04,fr,q*.085+.055,1.7,.2,g)});bx(.05,.02,.04,fr,0,1.71,.2,g)}
+  else if(c.gl===3){var pf=M(0x2a1450),pl=M(0x8a3fe0);[-1,1].forEach(function(q){bx(.15,.105,.04,pf,q*.085,1.7,.2,g);bx(.12,.075,.05,pl,q*.085,1.7,.205,g)});bx(.05,.02,.04,pf,0,1.72,.2,g)}
   else if(c.gl===2){var bk=M(0x0c0c0c);[-1,1].forEach(function(q){bx(.13,.085,.05,bk,q*.085,1.7,.205,g)});bx(.05,.02,.04,bk,0,1.72,.2,g)}
   }
   /* arms (sleeve, cuff, glove) and legs (pants, boots, soles) */
@@ -1238,6 +1350,7 @@ function updRemotes(dt){
   }
   /* shared Roger: whoever has hd=1 is carrying him (arms forward); if two grab at once the lower player slot keeps him */
   rogRemote=hb;
+  var h0=ranked()[0];if(h0){var hn=h0.isMe?myCat:(h0.presence.cn||"");if(hn&&hn!==CATN)setCat(hn);var hk=h0.isMe?myCatK:(h0.presence.ck===1?1:0);if(hk!==CATK)setCatKind(hk)}
   if(hb){
     if((holding||(ca&&ca.type==="pick"))&&!snug&&hb.ci<myCi){dropRoger();say("Someone grabbed Roger first.",2200)}
     var hp=hb.pr,a2=+hp.a||0,kc=Math.min(1,dt*10),cx,cy2,cz,cr;
@@ -1412,7 +1525,7 @@ function loop(now){
   kick=Math.max(0,kick-dt*6);swing=Math.max(0,swing-dt*4.5);
   var shv=warmth<25?(25-warmth)/25*.012:0;C.position.set(pos.x+jx,gy+camY+Math.sin(bobT)*.03*mag,pos.z+jz);C.rotation.set(pitch-kick*.07+pOff+Math.sin(now/37)*shv,yaw+Math.cos(now/41)*shv,camR);
   if(mp&&nr&&mpLive){
-    mpT+=dt;if(mpT>=.1){mpT=0;nr.presence({x:+pos.x.toFixed(2),y:+gy.toFixed(2),z:+pos.z.toFixed(2),a:+yaw.toFixed(2),cy:+camY.toFixed(2),p:(slp||snug)?1:0,lie:+lieAmt().toFixed(3),av:avPack(AVC),nm:myName(),hd:(holding||(ca&&ca.type==="pick"))?1:0,sn:snug?1:0,ac:Q?({chop:1,dig:2,pry:3,pet:4}[Q.kind]||0):(resc?5:0),sw:swN%100000,st:dying?2:(tpS?(tpS.phase==="stuck"?1:2):0),cr:+camR.toFixed(3),live:1}).catch(function(){});rsT+=.1;if(rsT>=2){rsT=0;if(isHost())mpSend({t:"rs",h:+happy.toFixed(1)})}}
+    mpT+=dt;if(mpT>=.1){mpT=0;nr.presence({x:+pos.x.toFixed(2),y:+gy.toFixed(2),z:+pos.z.toFixed(2),a:+yaw.toFixed(2),cy:+camY.toFixed(2),p:(slp||snug)?1:0,lie:+lieAmt().toFixed(3),av:avPack(AVC),nm:myName(),cn:myCat,ck:myCatK,hd:(holding||(ca&&ca.type==="pick"))?1:0,sn:snug?1:0,ac:Q?({chop:1,dig:2,pry:3,pet:4}[Q.kind]||0):(resc?5:0),sw:swN%100000,st:dying?2:(tpS?(tpS.phase==="stuck"?1:2):0),cr:+camR.toFixed(3),live:1}).catch(function(){});rsT+=.1;if(rsT>=2){rsT=0;if(isHost())mpSend({t:"rs",h:+happy.toFixed(1)})}}
     updRemotes(dt);mpInfoT-=dt;if(mpInfoT<=0){mpInfoT=1;$("mpinfo").textContent="LOBBY "+mpCode+"  ·  P"+(myCi+1)+"  ·  "+ranked().length+"/4"}
   }
   var bodyOn=playing&&!slp&&!snug&&!tpS;AV.visible=bodyOn;
